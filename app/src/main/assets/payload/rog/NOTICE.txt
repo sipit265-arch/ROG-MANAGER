@@ -1,0 +1,7 @@
+Anymore ROG Switcher
+
+Created and maintained by Kynos88 | t.me/kynos88
+
+Please retain the Kynos88 author credit and module identity when modifying or redistributing this project. Modification is permitted; removing or replacing the original creator attribution is not.
+
+The module includes source-level ownership markers and an integrity check for selected core files. Integrity markers are intended to detect accidental changes, not to prevent legitimate modification.
