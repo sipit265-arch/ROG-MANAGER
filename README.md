@@ -35,10 +35,3 @@ https://t.me/+5ApEqK8FfKtjOGY9
 ## ⚠️ 𝐍𝐨𝐭𝐞𝐬
 - This is a **Beta 1.0** release. Bug reports and feedback are greatly appreciated.
 - If you encounter any issues, please attach a **Debug Report** from the **SETTINGS** tab to assist with troubleshooting.
-
----
-
-## Build Verification (V25.58)
-- **Package ID:** `com.kynos88.rog`
-- **Version:** `ROG MANAGER Beta 1.0` (`versionCode = 1`)
-- **Verified APK SHA-256:** `6aa8900c131cb02eaa4b9730ceefa3870de8567715d1d73b3a9b5a2906de8dda`
