@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+P="$ROOT/app/src/main/java/com/kynos88/rog/PerfMonService.kt"
+F="$ROOT/app/src/main/java/com/kynos88/rog/FpsRecorderService.kt"
+grep -Fq 'hideHudWindow()' "$P"
+grep -Fq 'FpsRecorderService.ACTION_SHOW_OVERLAY' "$P"
+grep -Fq 'putExtra("from_perfmon", true)' "$P"
+grep -Fq 'ACTION_RETURN_DETAIL' "$P"
+grep -Fq 'ACTION_HIDE_OVERLAY' "$F"
+grep -Fq 'Return to PerfMon detail window' "$F"
+grep -Fq 'setTextColor(0xFF35D6A3.toInt())' "$F"
+grep -Fq 'fps_overlay_already_closed' "$F"
+grep -Fq 'getStringSet("hide_metrics"' "$F"
+grep -Fq 'hideMetricValues.joinToString' "$F"
+echo "PASS: single-bubble PerfMon/FPS handoff contract"

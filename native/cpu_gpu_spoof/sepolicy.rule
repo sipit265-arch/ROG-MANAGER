@@ -1,0 +1,8 @@
+# ROG MANAGER — CPU / GPU Spoofer SELinux policy.
+# Zygisk Next 1.5.3+ tightened zygote access to /data/adb (adb_data_file).
+# Without these rules, reading /data/adb/rog_manager/rog/cpu_gpu_spoof.conf
+# inside onLoad/preAppSpecialize can fail silently with EACCES (dontaudit).
+allow zygote adb_data_file dir search
+allow zygote adb_data_file file { read open getattr }
+allow zygote system_file dir search
+allow zygote system_file file { read open getattr }

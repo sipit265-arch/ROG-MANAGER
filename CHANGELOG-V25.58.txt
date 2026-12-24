@@ -1,0 +1,14 @@
+ROG MANAGER Beta 1.0 - SOURCE V25.58 (versionCode tidak berubah, basis V25.57)
+
+PERBAIKAN
+1. APP FREEZER > APPS -> pure iOS Liquid Glass:
+   - LiquidGlassControls.kt (LiquidGlassUi.surface): tint disamakan ke 0xFF1A1E24,
+     iosStyle = true eksplisit, dan layer inactiveRimOverlay ganda saat shader aktif dihapus.
+   - AppFreezeActivity.kt: tambah invalidateGlassTree() pada scroll listener ScrollView utama
+     dan dialog agar sampel refraksi wallpaper selalu ikut posisi scroll.
+2. Keterbacaan teks di semua halaman pada wallpaper terang:
+   - LiquidGlassDrawable.kt (gradeGlass): tambah scrim gelap tipis adaptif berbasis luminansi
+     (0% di area gelap sehingga kaca gelap tetap jernih; naik halus hingga 38% di area terang).
+     Fallback non-shader dinaikkan batas minimum alpha agar teks tetap jelas.
+   - RogTextTheme.kt & AppFreezeActivity.kt: tambah shadow teks halus (0x66-0x77) khusus untuk
+     teks terang (luminansi > 0.50) agar label dan package name tetap tajam.
