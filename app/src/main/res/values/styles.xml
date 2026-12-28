@@ -1,0 +1,18 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#72E7D8</item>
+        <item name="android:statusBarColor">#08131F</item>
+        <item name="android:navigationBarColor">#08131F</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#08131F</item>
+        <item name="android:alertDialogTheme">@style/AppGlassAlertDialog</item>
+    </style>
+
+    <style name="AppGlassAlertDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_glass_dialog</item>
+        <item name="android:colorAccent">#72E7D8</item>
+        <item name="android:textColorPrimary">#F0F8FC</item>
+        <item name="android:textColorSecondary">#B8CBD8</item>
+    </style>
+</resources>

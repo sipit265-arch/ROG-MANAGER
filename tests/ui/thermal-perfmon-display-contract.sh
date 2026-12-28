@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+MAIN="$ROOT/app/src/main/java/com/kynos88/rog/MainActivity.kt"
+HUD="$ROOT/app/src/main/java/com/kynos88/rog/PerfMonService.kt"
+FPS="$ROOT/app/src/main/java/com/kynos88/rog/FpsRecorderService.kt"
+BAT="$ROOT/app/src/main/java/com/kynos88/rog/BatteryMonitorService.kt"
+STORE="$ROOT/app/src/main/java/com/kynos88/rog/ThermalDisplaySnapshotStore.kt"
+TEMP="$ROOT/app/src/main/java/com/kynos88/rog/TemperatureStatsStore.kt"
+HISTORY="$ROOT/app/src/main/java/com/kynos88/rog/fps/FpsHistoryActivity.kt"
+pass=0; fail=0
+check(){ local name="$1"; shift; if eval "$*"; then printf 'PASS %s\n' "$name"; pass=$((pass+1)); else printf 'FAIL %s\n' "$name"; fail=$((fail+1)); fi; }
+check 'MINI/HIDE metric choices include battery temperature' "grep -Fq '\"battery_temp\" to \"Battery temperature\"' '$MAIN'"
+check 'MINI renderer displays battery temperature' "grep -Fq '\"battery_temp\" in selectedMini' '$HUD'"
+check 'HIDE/FPS renderer displays battery temperature' "grep -Fq '\"battery_temp\" in hideMetricKeys' '$FPS'"
+check 'MINI and HIDE retain max-three selection guard' "grep -Fq 'enforceThree(miniChecks)' '$MAIN' && grep -Fq 'enforceThree(hideChecks)' '$MAIN'"
+check 'shared thermal snapshot includes battery and CPU/GPU' "grep -Fq 'data class ThermalDisplaySnapshot' '$STORE' && grep -Fq 'ThermalSnapshotReader.read(force)' '$STORE' && grep -Fq 'EXTRA_TEMPERATURE' '$STORE'"
+check 'Main UI uses shared thermal snapshot' "grep -Fq 'ThermalDisplaySnapshotStore.read(this@MainActivity)' '$MAIN'"
+check 'PerfMon uses shared thermal snapshot' "grep -Fq 'ThermalDisplaySnapshotStore.read(this)' '$HUD'"
+check 'Battery notification uses shared thermal snapshot' "grep -Fq 'ThermalDisplaySnapshotStore.read(this@BatteryMonitorService)' '$BAT'"
+check 'FPS HIDE uses shared thermal snapshot' "grep -Fq 'ThermalDisplaySnapshotStore.read(this)' '$FPS'"
+check 'shared snapshot interval is one second' "grep -Fq 'INTERVAL_MS = 1_000L' '$STORE'"
+check 'notification polling interval is five seconds in both screen states' "grep -Fq 'INTERVAL_MS = 5_000L' '$BAT' && grep -Fq 'INTERVAL_SCREEN_OFF_MS = 5_000L' '$BAT'"
+check 'PerfMon polling interval is one second' "grep -Fq '}, 0, 1_000L, TimeUnit.MILLISECONDS)' '$HUD'"
+check 'all displayed temperature formatting rounds to integer' "grep -Fq 'shown.roundToInt()' '$STORE' && grep -Fq 'TemperatureDisplay.format(this, celsius)' '$MAIN' && grep -Fq 'TemperatureDisplay.format(this, celsius)' '$BAT'"
+check 'no AVG wording in user-facing temperature Kotlin sources' "! grep -R -E 'CPU AVG|GPU AVG|CPU temperature \(AVG\)|\(AVG\)' '$ROOT/app/src/main/java/com/kynos88/rog' --include='*.kt'"
+check 'notification final thermal line contains CPU and GPU only' "grep -Fq 'append(\"\\n\\nCPU \$cpuText · GPU \$gpuText\")' '$BAT'"
+check 'notification no longer emits duplicate temperature range rows' "! grep -Fq 'TemperatureStatsStore.formatSnapshot(this@BatteryMonitorService' '$BAT'"
+check 'charger PMIC and QUIET use rounded shared formatter' "grep -Fq 'TemperatureDisplay.format(this, pmicMc / 1000.0)' '$MAIN' && grep -Fq 'TemperatureDisplay.format(this, quietMc / 1000.0)' '$MAIN'"
+check 'FPS history temperature summary rounds to integer' "grep -Fq 'metricTemperature(battMax)' '$HISTORY' && grep -Fq 'metricTemperature(cpuMax)' '$HISTORY' && grep -Fq 'TemperatureDisplay.format(this, celsius)' '$HISTORY'"
+check 'charger thermal hold metadata is separated onto its own line' "grep -Fq 'Default ROM/kernel:' '$MAIN' && grep -Fq 'Status: THERMAL HOLD\$why' '$MAIN'"
+printf 'RESULT %s PASS / %s FAIL\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]

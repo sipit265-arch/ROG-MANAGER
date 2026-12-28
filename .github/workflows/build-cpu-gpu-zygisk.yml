@@ -1,0 +1,51 @@
+name: Build CPU/GPU Zygisk Bridge
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'native/cpu_gpu_spoof/**'
+      - '.github/workflows/build-cpu-gpu-zygisk.yml'
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Fetch official Zygisk API header
+        run: |
+          mkdir -p native/cpu_gpu_spoof/third_party
+          curl -fsSL https://raw.githubusercontent.com/topjohnwu/zygisk-module-sample/master/module/jni/zygisk.hpp \
+            -o native/cpu_gpu_spoof/third_party/zygisk.hpp
+          ls -lh native/cpu_gpu_spoof/third_party/zygisk.hpp
+
+      - name: Set up Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          local-cache: false
+
+      - name: Build arm64-v8a Zygisk library (Zygisk PLT hooks)
+        run: |
+          NDK="${{ steps.setup-ndk.outputs.ndk-path }}"
+          cd native/cpu_gpu_spoof
+          cmake -S . -B build-arm64 \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-arm64 -j"$(nproc)"
+          mkdir -p out/zygisk
+          cp -f build-arm64/librog_cpu_gpu_spoof.so out/zygisk/arm64-v8a.so
+          ls -lh out/zygisk/
+
+      - name: Upload arm64-v8a.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-gpu-spoof-arm64-v8a
+          path: native/cpu_gpu_spoof/out/zygisk/arm64-v8a.so
+          if-no-files-found: error
